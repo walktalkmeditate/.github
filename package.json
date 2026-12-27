@@ -1,0 +1,14 @@
+{
+  "name": "scroll",
+  "private": true,
+  "description": "The living page of the walktalkmeditate organization, repainted every day",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "daily": "node scripts/daily.mjs",
+    "preview": "node scripts/preview.mjs",
+    "check:seams": "node scripts/check-seams.mjs"
+  }
+}

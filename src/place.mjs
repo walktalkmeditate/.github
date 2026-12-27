@@ -15,3 +15,9 @@ export function sceneFor({ watch = '', stageName = '', terrain = [] }) {
   const named = (text) => WORDS.find(([, words]) => words.test(text))?.[0];
   return named(watch) ?? named(stageName) ?? GROUND.find(([, types]) => types.some((t) => terrain.includes(t)))?.[0] ?? 'forest';
 }
+
+/** What lies under a stage, by the names open-pilgrimages gives the ends of each stretch. */
+export function groundAt(stages, name) {
+  const stretch = stages.find((s) => s.end.name.en === name) ?? stages.find((s) => s.start.name.en === name);
+  return stretch?.terrainTypes ?? [];
+}

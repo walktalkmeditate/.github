@@ -6,13 +6,16 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { recall } from '../src/facts.mjs';
 import { sources } from '../src/sources.mjs';
+import { STATIONS } from '../src/stations.mjs';
 
 const { values: o } = parseArgs({ options: { date: { type: 'string', default: new Date().toISOString().slice(0, 10) }, watch: { type: 'string' }, wish: { type: 'string', multiple: true, default: [] }, lanterns: { type: 'boolean' }, name: { type: 'string', default: 'preview' } } });
 const cache = path.resolve(import.meta.dirname, '../.cache'), dir = path.join(cache, o.name), remembered = path.join(cache, 'said.json');
 fs.mkdirSync(dir, { recursive: true });
-if (!fs.existsSync(remembered)) fs.writeFileSync(remembered, JSON.stringify(await recall(sources({ discussion: null }), {})));
+const today = new Date().toISOString().slice(0, 10), saved = fs.existsSync(remembered) ? JSON.parse(fs.readFileSync(remembered, 'utf8')) : {};
+const current = saved.asked === today && Object.keys(STATIONS).every((id) => saved.said.tended[id]);
+const said = current ? saved.said : await recall(sources({ discussion: null }), {});
+if (!current) fs.writeFileSync(remembered, JSON.stringify({ asked: today, said }));
 
-const said = JSON.parse(fs.readFileSync(remembered, 'utf8'));
 if (o.watch) said.duck.watch = o.watch;
 if (o.wish.length) said.answers.wishes = o.wish;
 if (o.lanterns) said.walks.kept = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [i + 333, [[-60, -40], [34, 34], [17, -77], [-30, 60], [78, 40]]]));

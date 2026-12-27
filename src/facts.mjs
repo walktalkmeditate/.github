@@ -1,5 +1,6 @@
 // The day's facts, each read from its own source and reduced to what the page shows.
 import { daysBetween } from './calendar.mjs';
+import { breadth, startOf } from './lettering.mjs';
 
 const FRESH_DAYS = 7, WISHES = 3, WISH_LENGTH = 42, MONTHS_ON_A_SEAL = 8;
 
@@ -15,6 +16,12 @@ export function lakeLanterns({ open, kept }, moon) {
   return tonight.length ? tonight : kept[moon] ?? [];
 }
 
+/** The service closes the night of lanterns hours before it keeps the few that stay; until then the ones last seen are still out there. */
+export function stillAfloat(walks, before) {
+  const last = before?.open;
+  return !walks.open.lanterns.length && last?.lanterns.length && !walks.kept[last.moon] ? { ...walks, open: last } : walks;
+}
+
 export const parseQuestions = (yaml) => [...yaml.matchAll(/^\s*- text: ("(?:[^"\\]|\\.)*")\s*$/gm)].map((m) => JSON.parse(m[1]));
 
 export const questionOn = (questions, today) => questions[daysBetween('1970-01-01', today) % questions.length];
@@ -26,22 +33,32 @@ function wishFrom(body) {
     .replace(/[*_`#>[\]()~|<]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-  if (words.length <= WISH_LENGTH) return words;
-  return `${words.slice(0, WISH_LENGTH).replace(/\s+\S*$/, '')}…`;
+  return breadth(words) <= WISH_LENGTH ? words : `${startOf(words, WISH_LENGTH - 1).replace(/\s+\S*$/, '')}…`;
 }
 
+const isLoved = (comment, owners) => comment.reactionGroups.some((g) => g.content === 'HEART' && g.reactors.nodes.some((n) => owners.includes(n.login)));
+
 export function wishesFrom(comments, owners) {
-  const loved = (c) => c.reactionGroups.some((g) => g.content === 'HEART' && g.reactors.nodes.some((n) => owners.includes(n.login)));
   return comments
-    .filter(loved)
+    .filter((c) => isLoved(c, owners))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map((c) => wishFrom(c.body))
     .filter(Boolean)
     .slice(0, WISHES);
 }
 
-/** Keeps only what will be shown: the rest of the thread is not ours to republish. */
-export const answersFrom = ({ url, comments }, owners) => ({ url, wishes: wishesFrom(comments.nodes, owners) });
+/** Reads back through a thread, newest page first, only as far as it takes to fill the trees. */
+export async function gatherWishes(readPage, owners) {
+  const seen = [];
+  let before = null, wishes;
+  do {
+    const { nodes, pageInfo } = await readPage(before);
+    seen.push(...nodes);
+    wishes = wishesFrom(seen, owners);
+    before = pageInfo.hasPreviousPage ? pageInfo.startCursor : null;
+  } while (before && wishes.length < WISHES);
+  return wishes;
+}
 
 export function tendedDays(log) {
   const dates = log.trim().split('\n').filter(Boolean);
@@ -67,4 +84,21 @@ export async function recall(sources, lastGood, warn = console.warn) {
     }
   };
   return Object.fromEntries(await Promise.all(Object.entries(sources).map(read)));
+}
+
+// The same for a source made of many: one that cannot be read keeps its own last answer and holds nobody else back.
+export async function recallEach(ids, read, before = {}, warn = console.warn) {
+  const failures = [];
+  const each = async (id) => {
+    try {
+      return [id, await read(id)];
+    } catch (error) {
+      failures.push(error);
+      warn(`${id} could not be read (${error.message.split('\n')[0]})`);
+      return [id, before[id] ?? {}];
+    }
+  };
+  const answers = Object.fromEntries(await Promise.all(ids.map(each)));
+  if (failures.length === ids.length) throw failures[0];
+  return answers;
 }

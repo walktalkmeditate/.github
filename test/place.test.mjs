@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { sceneFor } from '../src/place.mjs';
+import { groundAt, sceneFor } from '../src/place.mjs';
 
 test('what the duck is watching decides the scene', () => {
   assert.equal(sceneFor({ watch: 'the Nachi falls', stageName: 'Kumano Nachi Taisha' }), 'falls');
@@ -21,4 +21,15 @@ test('an unknown place is a forest', () => {
 
 test('a word inside another word does not count', () => {
   assert.equal(sceneFor({ watch: 'the season turning', terrain: ['urban'] }), 'town');
+});
+
+test('the ground at a stage is that of the stretch walked to reach it', () => {
+  const stages = [
+    { start: { name: { en: 'Ferrol' } }, end: { name: { en: 'Neda' } }, terrainTypes: ['urban'] },
+    { start: { name: { en: 'Neda' } }, end: { name: { en: 'Pontedeume' } }, terrainTypes: ['coastal'] },
+  ];
+  assert.deepEqual(groundAt(stages, 'Pontedeume'), ['coastal']);
+  assert.deepEqual(groundAt(stages, 'Neda'), ['urban']);
+  assert.deepEqual(groundAt(stages, 'Ferrol'), ['urban']);
+  assert.deepEqual(groundAt(stages, 'somewhere to rest'), []);
 });

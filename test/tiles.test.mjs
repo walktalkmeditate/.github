@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { skyOn } from '../src/calendar.mjs';
 import { TILES, WISHES } from '../src/geometry.mjs';
 import { STATIONS } from '../src/stations.mjs';
-import { drawTiles, PLAQUE, wrap } from '../src/tiles.mjs';
+import { drawTiles, PLAQUE } from '../src/tiles.mjs';
+import { breadth, breakable, wrap } from '../src/lettering.mjs';
 
 const day = (over = {}) => ({
   date: '2026-12-27', sky: skyOn('2026-12-27'), scene: 'falls', question: 'When do you feel most alive?', duckLine: 'A twig holds on.', wishes: [], lanterns: [], counted: false,
@@ -94,6 +95,18 @@ test('a short word is not stranded between two long lines', () => {
 
 test('a word longer than the line gets a line of its own', () => {
   assert.deepEqual(wrap('a pilgrimage', 5), ['a', 'pilgrimage']);
+});
+
+test('a wish without spaces is broken to fit its plaque', () => {
+  const lines = wrap(breakable('ゆっくり歩いて鳥の声を聞きなが…', PLAQUE.letters), PLAQUE.letters);
+  assert.ok(lines.length > 1);
+  for (const line of lines) assert.ok(breadth(line) <= PLAQUE.letters, line);
+});
+
+test('a project with no days yet still has a seal', () => {
+  const svg = tile(day({ tended: { ...day().tended, pulse: {} } }), 'pulse-day');
+  assert.match(svg, /class="station"/);
+  assert.doesNotMatch(svg, /NaN|undefined/);
 });
 
 test('no two wishes hang in front of each other', () => {

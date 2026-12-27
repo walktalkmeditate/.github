@@ -53,7 +53,7 @@ function sealMarks({ kanji, days, ink, size }, R) {
 }
 
 export function stamp({ kanji, days, today }, x, y, R, night, { delay, afloat = false }) {
-  const quiet = daysBetween(Object.keys(days).sort().at(-1), today), dried = INK.find((i) => quiet <= i.until), ink = night ? dried.night : dried.day, glow = night ? '#ff7a55' : '#d8462c';
+  const last = Object.keys(days).sort().at(-1), quiet = last ? daysBetween(last, today) : Infinity, dried = INK.find((i) => quiet <= i.until), ink = night ? dried.night : dried.day, glow = night ? '#ff7a55' : '#d8462c';
   return {
     css: '@keyframes stp{0%{opacity:0;transform:scale(1.45) rotate(-5deg)}55%{opacity:var(--o);transform:scale(.96)}100%{opacity:var(--o);transform:none}}.stp{opacity:var(--o);animation:stp .75s cubic-bezier(.3,.7,.3,1) backwards}@keyframes wet{50%{opacity:.5}}.wet{opacity:.14;animation:wet 7s ease-in-out infinite}',
     svg: `<defs><radialGradient id="wetg"><stop offset=".7" stop-color="${glow}" stop-opacity="0"/><stop offset=".78" stop-color="${glow}" stop-opacity=".6"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs>`

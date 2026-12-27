@@ -30,9 +30,12 @@ async function lastGood() {
   }
 }
 
-const said = options.facts
-  ? JSON.parse(await fs.readFile(options.facts, 'utf8'))
-  : await recall(sources({ discussion: DISCUSSION, token: process.env.GITHUB_TOKEN, owners: OWNERS }), await lastGood());
+async function ask() {
+  const before = await lastGood();
+  return recall(sources({ discussion: DISCUSSION, token: process.env.GITHUB_TOKEN, owners: OWNERS, before }), before);
+}
+
+const said = options.facts ? JSON.parse(await fs.readFile(options.facts, 'utf8')) : await ask();
 const day = dayOf(options.date, said);
 const slices = await paint({ sky: day.sky, scene: day.scene, freshPrints: day.freshPrints });
 const tiles = await letter(drawTiles(day, (key) => slices.get(key)));

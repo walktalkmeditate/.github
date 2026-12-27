@@ -1,22 +1,38 @@
-# Walk Talk Meditate
+# The scroll
 
-An open-source framework and app for contemplative walking practice.
+The page at [github.com/walktalkmeditate](https://github.com/walktalkmeditate): one ink painting that a visitor walks down, repainted every day.
 
-Walk to surface what's alive.  
-Talk to understand it.  
-Meditate to integrate it.
+A gate, the projects as stations along a path, a bridge with the day's question, a lake that breathes, and a way out the door.
 
-## Projects
+## How a day is made
 
-- **[pilgrim-ios](https://github.com/walktalkmeditate/pilgrim-ios)** — 
-  The Pilgrim app. GPS-mapped voice journaling for mindful walks.
-  
-- **[walktalkmeditate](https://github.com/walktalkmeditate/walktalkmeditate)** — 
-  The open-source WalkTalkMeditate methodology. Use it, adapt it, teach it.
+`.github/workflows/scroll.yml` runs each day at 13:40 UTC:
 
-## Philosophy
+1. `src/sources.mjs` asks for the day's facts: the walks counted by Pilgrim, where the duck is, the questions, each project's working days, and the answers an owner gave a heart. A source that fails is answered from the last good run.
+2. `paint/scroll.js` paints the whole scroll by day and by night in headless Chrome, with Pilgrim's own brush.
+3. `src/tiles.mjs` cuts it into linked tiles and lays the moving parts over them.
+4. The tiles go to GitHub Pages; `profile/README.md` is committed when its words change.
 
-WalkTalkMeditate is a contemplative movement framework. 
-It's free, open, and belongs to anyone who walks.
+If a run fails, yesterday's page stays up.
 
-Learn more at [walktalkmeditate.org](https://walktalkmeditate.org)
+## Changing it
+
+```sh
+npm install
+npm test
+npm run preview                                   # today
+npm run preview -- --date=2027-04-22 --watch="the sea" --wish="less hurry" --lanterns
+npm run check:seams                               # macOS: no gaps between tiles in Safari
+```
+
+- **A new project:** a character and two short lines in `src/stations.mjs`, and a tile in `src/geometry.mjs`. The daily job opens an issue when one is missing.
+- **A new character:** its outline goes in `fonts/kanji.json`, from Shippori Mincho.
+- **Where things stand:** `src/geometry.mjs`, shared by the painting and the moving parts.
+
+## What it will not do
+
+Count streaks, rank anyone, or show a number that could be one person's walk.
+
+## Thanks
+
+The brush in `paint/brush` comes from [pilgrim-landing](https://github.com/walktalkmeditate/pilgrim-landing) (GPLv3). Lettering is Cormorant Garamond and Shippori Mincho (SIL OFL, in `fonts/`). This repo is [GPLv3](LICENSE).

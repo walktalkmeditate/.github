@@ -34,7 +34,8 @@ export function paintScroll({ night, sky, scene, freshPrints }) {
     return top;
   }
   // At night the moon, off to the right, catches the crests.
-  function moonlight(o, top) {
+  function moonlight(o, crest) {
+    const top = (x) => { const t = crest(x); return Number.isNaN(t) ? o.base : t; }; // the brush has no height at a hill's very edge
     for (let x = Math.max(0, (o.cx - o.w) | 0); x < Math.min(W, o.cx + o.w); x++) {
       const t = top(x), slope = (top(Math.min(W - 1, x + 9)) - top(Math.max(0, x - 9))) / 18, high = clamp((o.base - t) / (o.h * 0.7)), reach = 7 + o.h * 0.16;
       for (let y = Math.max(0, t | 0); y < Math.min(H, t + reach * 3); y++) {

@@ -55,4 +55,4 @@ export const LAMPS = { gate: [[424, 700, 15], [592, 700, 15]], bridge: [[318, 25
 export const HOUSES = [[452, 2046, 74, 46, 'slate'], [540, 2030, 66, 52, 'rust'], [700, 2028, 80, 50, 'slate'], [792, 2040, 70, 44, 'rust'], [880, 2030, 84, 54, 'slate'], [500, 2092, 88, 56, 'rust'], [742, 2090, 92, 58, 'slate'], [846, 2098, 80, 50, 'rust'], [936, 2088, 76, 52, 'slate']];
 export const TOWER = { x: 622, y: 2068, w: 46, h: 172 };
 /** Where the wishes hang: [x, y] of the string's top. */
-export const WISHES = [[906, 2414], [92, 2412], [806, 2432]];
+export const WISHES = [[930, 2406], [92, 2412], [810, 2424]];

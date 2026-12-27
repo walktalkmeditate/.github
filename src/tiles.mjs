@@ -6,12 +6,22 @@ import { STATIONS } from './stations.mjs';
 
 const STATION = { x: 112, y: 128, R: 86, gap: 18 };
 const MOST_LANTERNS = 40;
+export const PLAQUE = { width: 114, letters: 15 };
 
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-export const wrap = (text, width) => text.split(' ').reduce((lines, word) => {
-  const longer = `${lines.at(-1)} ${word}`.trim();
-  return longer.length > width ? [...lines, word] : [...lines.slice(0, -1), longer];
-}, ['']);
+/** As few lines as the width allows, and as even as they can be. */
+export function wrap(text, width) {
+  const list = text.split(' '), best = [{ lines: [], unevenness: 0 }];
+  for (let end = 1; end <= list.length; end++) {
+    for (let start = end - 1; start >= 0; start--) {
+      const line = list.slice(start, end).join(' ');
+      if (line.length > width && end - start > 1) break;
+      const lines = [...best[start].lines, line], unevenness = best[start].unevenness + (width - line.length) ** 2, now = best[end];
+      if (!now || lines.length < now.lines.length || (lines.length === now.lines.length && unevenness < now.unevenness)) best[end] = { lines, unevenness };
+    }
+  }
+  return best.at(-1).lines;
+}
 const within = (pts, y0, y1, { head = 2, foot = 2 } = {}) => pts.filter(([, y]) => y >= y0 + head && y <= y1 - foot).map(([x, y]) => [x, y - y0]);
 
 /* A line of lettering: s text, x y place, z size, i italic, a anchor, c class, d delay */
@@ -96,10 +106,10 @@ function duckPlace({ sky, scene, duckLine }, night) {
 
 // A little wooden plaque, hung where the wind can turn it.
 function wish(text, [x, y], y0, night, i) {
-  const lines = wrap(text, 16), top = 30, h = 26 + lines.length * 18;
+  const lines = wrap(text, PLAQUE.letters), half = PLAQUE.width / 2, top = 30, h = 26 + lines.length * 17;
   return {
     css: '@keyframes swing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3.4deg)}}.wish{animation:swing 6s ease-in-out infinite}.wish text{stroke:none;fill:#3a2415}',
-    svg: `<g transform="translate(${x} ${y - y0})"><g class="wish" style="animation-delay:-${i * 2.3}s"><path d="M0-6L-15 ${top + 4}M0-6L15 ${top + 4}" stroke="${night ? '#d9b27c' : '#b5402c'}" stroke-width="1.8" fill="none"/><path d="M-66 ${top + 14}L0 ${top}L66 ${top + 14}V${top + h}H-66Z" fill="${night ? '#c79a63' : '#e3bd86'}" stroke="#6b4423" stroke-width="2" stroke-linejoin="round"/>${words(lines.map((s, j) => ({ s, x: 0, y: top + 31 + j * 18, z: 18, i: 1, a: 'middle' })))}</g></g>`,
+    svg: `<g transform="translate(${x} ${y - y0})"><g class="wish" style="animation-delay:-${i * 2.3}s"><path d="M0-6L-15 ${top + 4}M0-6L15 ${top + 4}" stroke="${night ? '#d9b27c' : '#b5402c'}" stroke-width="1.8" fill="none"/><path d="M${-half} ${top + 12}L0 ${top}L${half} ${top + 12}V${top + h}H${-half}Z" fill="${night ? '#c79a63' : '#e3bd86'}" stroke="#6b4423" stroke-width="2" stroke-linejoin="round"/>${words(lines.map((s, j) => ({ s, x: 0, y: top + 30 + j * 17, z: 17, i: 1, a: 'middle' })))}</g></g>`,
     letters: text,
   };
 }

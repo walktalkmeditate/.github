@@ -36,9 +36,8 @@ function falls(night, y0) {
 function forest(night) {
   const fog = mist('forest', W, [250, 312, 372]);
   return {
-    css: `${fog.css}@keyframes owl{0%,40%,100%{transform:none}44%,60%{transform:scaleX(-1)}64%,90%{transform:none}}.owl{transform-origin:50px 0;animation:owl 21s step-end infinite}@keyframes ray{50%{opacity:.75}}.ray{opacity:.25;animation:ray 11s ease-in-out infinite}`,
-    svg: `${[620, 742, 860].map((x, i) => `<path class="ray" d="M${x} 96L${x + 34} 96L${x - 74} 392L${x - 142} 392Z" fill="url(#ray)" style="animation-delay:-${i * 4}s"/>`).join('')}<defs><linearGradient id="ray" x2="0" y2="1"><stop stop-color="${night ? '#c9d8ff' : '#fff3c9'}" stop-opacity="${night ? 0.22 : 0.7}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${fog.svg}`
-      + `<g transform="translate(724 330) scale(.42)"><path d="M-46 100C-10 92 60 96 150 104" fill="none" stroke="${night ? '#111a22' : '#4a3a2c'}" stroke-width="9" stroke-linecap="round"/><g class="owl">${animal('owl', night)}</g></g>`,
+    css: `${fog.css}@keyframes owl{0%,40%,100%{transform:none}44%,60%{transform:scaleX(-1)}64%,90%{transform:none}}.owl{transform-origin:50px 0;animation:owl 21s step-end infinite}`,
+    svg: `${fog.svg}<g transform="translate(724 318) scale(.42)"><path d="M26 98C28 130 24 160 12 182C38 174 66 174 92 184C78 160 72 130 74 98Z" fill="${night ? '#111a22' : '#6b5442'}"/><ellipse cx="50" cy="99" rx="24" ry="6" fill="${night ? '#33405a' : '#d8bf9c'}"/><g class="owl">${animal('owl', night)}</g></g>`,
   };
 }
 

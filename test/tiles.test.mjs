@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { skyOn } from '../src/calendar.mjs';
-import { TILES } from '../src/geometry.mjs';
+import { TILES, WISHES } from '../src/geometry.mjs';
 import { STATIONS } from '../src/stations.mjs';
-import { drawTiles, wrap } from '../src/tiles.mjs';
+import { drawTiles, PLAQUE, wrap } from '../src/tiles.mjs';
 
 const day = (over = {}) => ({
   date: '2026-12-27', sky: skyOn('2026-12-27'), scene: 'falls', question: 'When do you feel most alive?', duckLine: 'A twig holds on.', wishes: [], lanterns: [], counted: false,
@@ -82,4 +82,21 @@ test('every place can be drawn', () => {
 
 test('text wraps at whole words', () => {
   assert.deepEqual(wrap('one two three four', 9), ['one two', 'three', 'four']);
+});
+
+test('no line is left with one lonely word when the others can share', () => {
+  assert.deepEqual(wrap('A twig holds on at the lip of the falls, then becomes the fastest twig in the valley.', 40), ['A twig holds on at the lip of', 'the falls, then becomes the', 'fastest twig in the valley.']);
+});
+
+test('a short word is not stranded between two long lines', () => {
+  assert.deepEqual(wrap('What is your most treasured childhood memory?', 26), ['What is your', 'most treasured', 'childhood memory?']);
+});
+
+test('a word longer than the line gets a line of its own', () => {
+  assert.deepEqual(wrap('a pilgrimage', 5), ['a', 'pilgrimage']);
+});
+
+test('no two wishes hang in front of each other', () => {
+  const xs = WISHES.map(([x]) => x).sort((a, b) => a - b);
+  xs.slice(1).forEach((x, i) => assert.ok(x - xs[i] >= PLAQUE.width, `${xs[i]} and ${x}`));
 });

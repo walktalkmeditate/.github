@@ -1,0 +1,99 @@
+name: The scroll
+
+on:
+  schedule:
+    - cron: '40 13 * * *' # after the duck's morning line
+  push:
+    branches: [main]
+    paths-ignore: ['profile/README.md']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scroll-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  paint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Paint today
+        run: npm run daily
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: profile
+          path: profile/README.md
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: paint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: pages
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: profile
+          path: profile
+      - name: Keep the profile page in step with the tiles
+        run: |
+          git diff --quiet -- profile/README.md && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "chore: the scroll today" -- profile/README.md
+          git push origin HEAD:main
+
+  stations:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Ask for a place for any new project
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          projects=$(node scripts/stationless.mjs)
+          [ -n "$projects" ] || exit 0
+          asked=$(gh issue list --state all --limit 500 --json title --jq '.[].title')
+          while IFS= read -r project; do
+            title="$project has no place on the path"
+            grep -qxF -- "$title" <<<"$asked" && continue
+            gh issue create --title "$title" --body "Add a seal character and two short lines to \`src/stations.mjs\` and a tile to \`src/geometry.mjs\`, or list it under \`NO_STATION\`. Closing this issue also stops the reminder."
+          done <<<"$projects"

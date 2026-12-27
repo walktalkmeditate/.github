@@ -16,7 +16,9 @@ const encode = (c, type, quality) => new Promise((done) => c.toBlob(done, type, 
 try {
   const job = await (await fetch('/job.json')).json(), night = location.hash === '#night', name = night ? 'night' : 'day';
   const sheet = canvas(Emaki.W, Emaki.H);
-  paintScroll({ ...job, night }).render(sheet.getContext('2d'));
+  const painting = paintScroll({ ...job, night });
+  if (painting.buf.some(Number.isNaN)) throw new Error('part of the painting has no color');
+  painting.render(sheet.getContext('2d'));
   await Promise.all(Object.entries(TILES).map(async ([tile, [x, y, w, h]]) => {
     const slice = canvas(w, h);
     slice.getContext('2d').drawImage(sheet, x, y, w, h, 0, 0, w, h);

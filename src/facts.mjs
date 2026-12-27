@@ -40,6 +40,9 @@ export function wishesFrom(comments, owners) {
     .slice(0, WISHES);
 }
 
+/** Keeps only what will be shown: the rest of the thread is not ours to republish. */
+export const answersFrom = ({ url, comments }, owners) => ({ url, wishes: wishesFrom(comments.nodes, owners) });
+
 export function tendedDays(log) {
   const dates = log.trim().split('\n').filter(Boolean);
   const months = new Set([...new Set(dates.map((d) => d.slice(0, 7)))].sort().slice(-MONTHS_ON_A_SEAL));

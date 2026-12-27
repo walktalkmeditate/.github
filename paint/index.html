@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Painting the scroll</title>
+<script src="brush/engine.js"></script>
+<script src="brush/compose.js"></script>
+<script src="brush/scenes.js"></script>
+<script src="brush/marks.js"></script>
+<script type="module">
+import { TILES } from '/src/geometry.mjs';
+import { paintScroll } from './scroll.js';
+
+const send = (path, body) => fetch(path, { method: 'POST', body });
+const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+const encode = (c, type, quality) => new Promise((done) => c.toBlob(done, type, quality));
+
+try {
+  const job = await (await fetch('/job.json')).json(), night = location.hash === '#night', name = night ? 'night' : 'day';
+  const sheet = canvas(Emaki.W, Emaki.H);
+  paintScroll({ ...job, night }).render(sheet.getContext('2d'));
+  await Promise.all(Object.entries(TILES).map(async ([tile, [x, y, w, h]]) => {
+    const slice = canvas(w, h);
+    slice.getContext('2d').drawImage(sheet, x, y, w, h, 0, 0, w, h);
+    const image = await encode(slice, 'image/webp', night ? 0.9 : 0.82);
+    if (image.type !== 'image/webp') throw new Error('this browser cannot write webp');
+    await send(`/slice/${tile}-${name}.webp`, image);
+  }));
+  await send(`/done/${name}`, '');
+} catch (error) {
+  await send('/failed', String(error.stack));
+}
+</script>

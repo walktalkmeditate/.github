@@ -58,13 +58,16 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: pages
       - uses: actions/checkout@v6
+        if: vars.SCROLL_IS_LIVE == 'true'
         with:
           ref: main
       - uses: actions/download-artifact@v4
+        if: vars.SCROLL_IS_LIVE == 'true'
         with:
           name: profile
           path: profile
       - name: Keep the profile page in step with the tiles
+        if: vars.SCROLL_IS_LIVE == 'true'
         run: |
           git diff --quiet -- profile/README.md && exit 0
           git config user.name 'github-actions[bot]'

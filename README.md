@@ -15,6 +15,8 @@ A gate, the projects as stations along a path, a bridge with the day's question,
 
 If a run fails, yesterday's page stays up.
 
+The profile page is only touched while the repository variable `SCROLL_IS_LIVE` is `true`. Without it the job still paints and publishes the tiles, as a dry run.
+
 ## Changing it
 
 ```sh
